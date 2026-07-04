@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ONOMEX — Autonomous Robot Food Delivery for Restaurants</title>
+  <meta name="description" content="Onomex brings autonomous robot delivery to restaurants. QR ordering, live kitchen dashboards, and intelligent robot delivery — all in one platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@300;400;500&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================
+       DESIGN TOKENS
+       ========================================== */
+    :root {
+      --color-base:       #0A0A0A;
+      --color-surface:    #111111;
+      --color-card-bg:    #1A1A1A;
+      --color-primary:    #6ABF2E;
+      --color-dark-green: #3D7A0F;
+      --color-text:       #FFFFFF;
+      --color-muted:      #888888;
+      --color-border:     rgba(106, 191, 46, 0.2);
+      --color-border-hot: rgba(106, 191, 46, 0.6);
+      --color-glow:       rgba(106, 191, 46, 0.15);
+      --color-glow-hot:   rgba(106, 191, 46, 0.35);
+
+      --clip-card: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      --clip-btn:  polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      --clip-hero: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+
+      --text-hero:  clamp(3.5rem, 9vw, 7.5rem);
+      --text-h2:    clamp(2rem, 5vw, 3.5rem);
+      --text-h3:    clamp(1.25rem, 2.5vw, 1.75rem);
+      --text-body:  1rem;
+      --text-small: 0.875rem;
+      --text-label: 0.7rem;
+
+      --space-xs:  4px;
+      --space-sm:  8px;
+      --space-md:  16px;
+      --space-lg:  24px;
+      --space-xl:  48px;
+      --space-2xl: 80px;
+      --space-3xl: 120px;
+
+      --shadow-card:     0 0 40px rgba(106, 191, 46, 0.08), 0 2px 20px rgba(0,0,0,0.5);
+      --shadow-card-hot: 0 0 60px rgba(106, 191, 46, 0.25), 0 4px 30px rgba(0,0,0,0.6);
+      --shadow-btn:      0 0 20px rgba(106, 191, 46, 0.4);
+      --shadow-text:     0 0 20px rgba(106, 191, 46, 0.6);
+
+      --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-out:     cubic-bezier(0, 0, 0.2, 1);
+      --ease-snap:    cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-fast:   150ms;
+      --dur-normal: 300ms;
+      --dur-slow:   600ms;
+    }
+
+    /* ==========================================
+       GLOBAL RESET
+       ========================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0A0A0A;
+      color: #FFFFFF;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Background grid texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(106,191,46,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(106,191,46,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient green radial glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(106,191,46,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, main, section, footer { position: relative; z-index: 1; }
+    html { scroll-behavior: smooth; }
+    ::selection { background: rgba(106,191,46,0.3); color: #fff; }
+
+    /* ==========================================
+       COMPONENT: GLOW WRAPPER
+       ========================================== */
+    .glow-wrapper {
+      filter: drop-shadow(0 0 20px rgba(106, 191, 46, 0.15));
+      transition: filter 300ms;
+    }
+    .glow-wrapper:hover {
+      filter: drop-shadow(0 0 40px rgba(106, 191, 46, 0.35));
+    }
+    .glow-wrapper .card {
+      box-shadow: none;
+    }
+
+    /* ==========================================
+       COMPONENT: CARD
+       ========================================== */
+    .card {
+      background: #1A1A1A;
+      clip-path: var(--clip-card);
+      border: 1px solid rgba(106, 191, 46, 0.15);
+      padding: 24px;
+      transition: border-color 300ms var(--ease-default),
+                  box-shadow 300ms var(--ease-default);
+      box-shadow: 0 0 40px rgba(106, 191, 46, 0.06);
+    }
+    .card:hover {
+      border-color: rgba(106, 191, 46, 0.5);
+      box-shadow: 0 0 60px rgba(106, 191, 46, 0.2);
+    }
+
+    /* ==========================================
+       COMPONENT: BUTTONS
+       ========================================== */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      background: #6ABF2E;
+      color: #0A0A0A;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      clip-path: var(--clip-btn);
+      border: none;
+      cursor: pointer;
+      transition: all 200ms var(--ease-default);
+      box-shadow: 0 0 20px rgba(106,191,46,0.3);
+    }
+    .btn-primary:hover {
+      background: #7ed93a;
+      box-shadow: 0 0 40px rgba(106,191,46,0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 30px;
+      background: transparent;
+      color: #6ABF2E;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      clip-path: var(--clip-btn);
+      border: 1px solid rgba(106,191,46,0.5);
+      cursor: pointer;
+      transition: all 200ms var(--ease-default);
+    }
+    .btn-secondary:hover {
+      background: rgba(106,191,46,0.08);
+      border-color: #6ABF2E;
+      box-shadow: 0 0 20px rgba(106,191,46,0.2);
+    }
+
+    /* ==========================================
+       COMPONENT: SECTION LABEL / EYEBROW
+       ========================================== */
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #6ABF2E;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: #6ABF2E;
+      box-shadow: 0 0 6px rgba(106,191,46,0.8);
+    }
+
+    /* ==========================================
+       COMPONENT: SECTION HEADING
+       ========================================== */
+    .section-heading {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+    .section-heading .highlight {
+      color: #6ABF2E;
+      text-shadow: 0 0 20px rgba(106,191,46,0.5);
+    }
+
+    /* ==========================================
+       COMPONENT: NEON DIVIDER
+       ========================================== */
+    .neon-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(106,191,46,0.4) 30%, rgba(106,191,46,0.8) 50%, rgba(106,191,46,0.4) 70%, transparent 100%);
+      box-shadow: 0 0 8px rgba(106,191,46,0.3);
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================
+       COMPONENT: STATUS PILL
+       ========================================== */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(106,191,46,0.08);
+      border: 1px solid rgba(106,191,46,0.3);
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: #6ABF2E;
+      border-radius: 50%;
+      box-shadow: 0 0 6px #6ABF2E;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ==========================================
+       COMPONENT: STAT BLOCK
+       ========================================== */
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-number {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      color: #6ABF2E;
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(106,191,46,0.4);
+    }
+    .stat-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #888888;
+    }
+
+    /* ==========================================
+       COMPONENT: FEATURE ICON
+       ========================================== */
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(106,191,46,0.08);
+      border: 1px solid rgba(106,191,46,0.2);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      color: #6ABF2E;
+      font-size: 1.25rem;
+      transition: all 300ms var(--ease-default);
+      flex-shrink: 0;
+    }
+    .card:hover .feature-icon {
+      background: rgba(106,191,46,0.15);
+      box-shadow: 0 0 20px rgba(106,191,46,0.3);
+      transform: scale(1.05);
+    }
+
+    /* ==========================================
+       COMPONENT: CORNER BRACKETS
+       ========================================== */
+    .corner-brackets {
+      position: relative;
+      padding: 20px;
+    }
+    .corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+    }
+    .corner.tl { top: 0; left: 0; border-top: 2px solid #6ABF2E; border-left: 2px solid #6ABF2E; }
+    .corner.tr { top: 0; right: 0; border-top: 2px solid #6ABF2E; border-right: 2px solid #6ABF2E; }
+    .corner.bl { bottom: 0; left: 0; border-bottom: 2px solid #6ABF2E; border-left: 2px solid #6ABF2E; }
+    .corner.br { bottom: 0; right: 0; border-bottom: 2px solid #6ABF2E; border-right: 2px solid #6ABF2E; }
+
+    /* ==========================================
+       SECTION LAYOUT WRAPPERS
+       ========================================== */
+    .section-wrapper {
+      padding: 100px 0;
+    }
+    .section-wrapper.bg-surface {
+      background: #0D0D0D;
+    }
+    .section-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 64px;
+    }
+    @media (max-width: 640px) {
+      .section-wrapper { padding: 64px 0; }
+      .section-inner { padding: 0 20px; }
+    }
+
+    /* ==========================================
+       SECTION 1: NAV BAR
+       ========================================== */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(106,191,46,0.15);
+      height: 64px;
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #FFFFFF;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo-icon {
+      color: #6ABF2E;
+      font-size: 1.4rem;
+      text-shadow: 0 0 10px rgba(106,191,46,0.6);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .nav-links a {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #888888;
+      text-decoration: none;
+      transition: color 200ms;
+    }
+    .nav-links a:hover { color: #6ABF2E; }
+    .nav-cta { padding: 10px 24px; font-size: 0.65rem; }
+
+    /* Mobile nav menu overlay */
+    .nav-mobile-overlay {
+      display: none;
+      position: fixed;
+      top: 64px; left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,10,0.97);
+      backdrop-filter: blur(20px);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+    }
+    .nav-mobile-overlay.open { display: flex; }
+    .nav-mobile-overlay a {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #888;
+      text-decoration: none;
+      transition: color 200ms;
+    }
+    .nav-mobile-overlay a:hover { color: #6ABF2E; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-cta { display: none; }
+      .nav-hamburger { display: block; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    }
+    @media (min-width: 769px) { .nav-hamburger { display: none; } }
+
+    /* ==========================================
+       SECTION 2: HERO
+       ========================================== */
+    .hero {
+      min-height: 100vh;
+      padding-top: 64px;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-inner {
+      flex: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 32px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .hero-text { display: flex; flex-direction: column; gap: 24px; }
+    .hero-headline {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: #FFFFFF;
+    }
+    .hero-headline-accent {
+      color: #6ABF2E;
+      text-shadow: 0 0 30px rgba(106,191,46,0.5);
+    }
+    .hero-subhead {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: #888888;
+      line-height: 1.7;
+      max-width: 440px;
+    }
+    .hero-cta-group { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .hero-visual { display: flex; justify-content: center; align-items: center; }
+    .hero-card {
+      width: 100%;
+      max-width: 420px;
+      background: #111111;
+      clip-path: var(--clip-hero);
+      border: 1px solid rgba(106,191,46,0.2);
+      padding: 24px;
+      box-shadow: 0 0 80px rgba(106,191,46,0.1);
+      position: relative;
+    }
+    .hero-card-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: #6ABF2E;
+      margin-bottom: 16px;
+    }
+    .floor-map { width: 100%; height: auto; }
+    .hero-card-stat {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(106,191,46,0.15);
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .hero-card-stat-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #6ABF2E;
+    }
+    .hero-card-stat-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      color: #888888;
+    }
+    .hero-stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 32px;
+      border-top: 1px solid rgba(106,191,46,0.1);
+      background: rgba(17,17,17,0.8);
+      flex-wrap: wrap;
+    }
+    .neon-divider-v {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, transparent, rgba(106,191,46,0.4), transparent);
+    }
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 60px 24px 40px; gap: 40px; }
+      .hero-visual { order: -1; }
+    }
+    @media (max-width: 480px) {
+      .hero-stats-bar { gap: 24px; padding: 24px 16px; }
+    }
+
+    /* ==========================================
+       SECTION 4: CUSTOMER FEATURES
+       ========================================== */
+    .features-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .features-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .card-lead {
+      padding: 40px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-mini { padding: 24px; }
+    .card-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin: 16px 0 8px;
+    }
+    .card-body {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: #888888;
+      line-height: 1.6;
+    }
+    @media (max-width: 900px) {
+      .features-grid-2col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .features-mini-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Order timeline */
+    .order-timeline { display: flex; gap: 4px; margin-top: 20px; flex-wrap: wrap; }
+    .timeline-step {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 1px solid rgba(106,191,46,0.15);
+      color: #444;
+      white-space: nowrap;
+    }
+    .timeline-step.completed {
+      border-color: rgba(106,191,46,0.4);
+      color: #6ABF2E;
+      background: rgba(106,191,46,0.05);
+    }
+    .timeline-step.active {
+      border-color: #6ABF2E;
+      color: #0A0A0A;
+      background: #6ABF2E;
+      box-shadow: 0 0 10px rgba(106,191,46,0.5);
+      animation: pulse-bg 1.5s infinite;
+    }
+    @keyframes pulse-bg {
+      0%, 100% { box-shadow: 0 0 10px rgba(106,191,46,0.5); }
+      50% { box-shadow: 0 0 20px rgba(106,191,46,0.9); }
+    }
+
+    /* ==========================================
+       SECTION 5: STAFF DASHBOARD
+       ========================================== */
+    .features-grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .features-grid-3col { grid-template-columns: 1fr; }
+    }
+
+    /* Cabinet visual */
+    .cabinet-visual { display: flex; gap: 8px; margin-top: 16px; }
+    .cabinet {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cabinet.occupied {
+      background: rgba(106,191,46,0.1);
+      border: 1px solid rgba(106,191,46,0.4);
+    }
+    .cabinet.empty {
+      background: rgba(136,136,136,0.05);
+      border: 1px solid rgba(136,136,136,0.2);
+    }
+    .cab-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #6ABF2E;
+    }
+    .cab-table {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.65rem;
+      color: #888;
+      letter-spacing: 0.1em;
+    }
+
+    /* ==========================================
+       SECTION 6: ROBOT DELIVERY
+       ========================================== */
+    .robot-section-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .robot-journey-card {
+      background: #111111;
+      clip-path: var(--clip-hero);
+      border: 1px solid rgba(106,191,46,0.2);
+      padding: 24px;
+      position: relative;
+    }
+    .robot-journey-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: #6ABF2E;
+      margin-bottom: 16px;
+    }
+    .robot-stacked-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .robot-section-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ==========================================
+       SECTION 7: OWNER APP
+       ========================================== */
+    .kpi-row { display: flex; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
+    .kpi-item {
+      flex: 1;
+      min-width: 80px;
+      padding: 12px;
+      background: rgba(106,191,46,0.04);
+      border: 1px solid rgba(106,191,46,0.12);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    .kpi-item .stat-number { font-size: clamp(1.5rem, 3vw, 2rem); }
+    .kpi-item .stat-label { font-size: 0.5rem; }
+
+    /* ==========================================
+       SECTION 8: HOW IT WORKS
+       ========================================== */
+    .process-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      position: relative;
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+    .process-track::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 28px;
+      right: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, #6ABF2E, rgba(106,191,46,0.2));
+      z-index: 0;
+    }
+    .process-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 140px;
+      position: relative;
+      z-index: 1;
+      padding: 0 12px;
+    }
+    .process-number {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0A0A0A;
+      border: 2px solid #6ABF2E;
+      clip-path: polygon(0 25%, 25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #6ABF2E;
+      box-shadow: 0 0 20px rgba(106,191,46,0.3);
+      flex-shrink: 0;
+    }
+    .process-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .process-desc {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.75rem;
+      color: #888;
+      line-height: 1.5;
+    }
+    @media (max-width: 768px) {
+      .process-track { flex-direction: column; align-items: flex-start; gap: 0; }
+      .process-track::before {
+        top: 28px; bottom: 28px; left: 27px; right: auto;
+        width: 1px; height: auto;
+        background: linear-gradient(180deg, #6ABF2E, rgba(106,191,46,0.2));
+      }
+      .process-step {
+        flex-direction: row; text-align: left; align-items: center;
+        padding: 16px 0; gap: 20px; min-width: unset;
+      }
+    }
+
+    /* ==========================================
+       SECTION 9: PRICING
+       ========================================== */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .pricing-card { padding: 40px 32px; }
+    .pricing-card.featured {
+      border-color: rgba(106,191,46,0.5);
+      box-shadow: 0 0 80px rgba(106,191,46,0.15);
+      position: relative;
+    }
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #6ABF2E;
+      color: #0A0A0A;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      padding: 4px 16px;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+      white-space: nowrap;
+    }
+    .pricing-plan-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 16px;
+    }
+    .pricing-price {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+    .pricing-price .currency {
+      font-size: 1.2rem;
+      vertical-align: super;
+      color: #888;
+    }
+    .pricing-period {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.75rem;
+      color: #888;
+      margin-top: 4px;
+    }
+    .pricing-divider {
+      height: 1px;
+      background: rgba(106,191,46,0.12);
+      margin: 24px 0;
+    }
+    .pricing-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.875rem;
+      color: #CCCCCC;
+    }
+    .pricing-features li::before {
+      content: '▸';
+      color: #6ABF2E;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+    .pricing-cta {
+      margin-top: 32px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Toggle switch */
+    .pricing-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .toggle-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #888;
+    }
+    .toggle-label.active { color: #6ABF2E; }
+    .toggle-track {
+      width: 52px;
+      height: 28px;
+      background: rgba(106,191,46,0.15);
+      border: 1px solid rgba(106,191,46,0.3);
+      border-radius: 0;
+      clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+      cursor: pointer;
+      position: relative;
+      transition: background 200ms;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 18px;
+      height: 18px;
+      background: #6ABF2E;
+      transition: transform 200ms var(--ease-default);
+      box-shadow: 0 0 8px rgba(106,191,46,0.5);
+    }
+    .toggle-track.annual .toggle-thumb { transform: translateX(22px); }
+
+    @media (max-width: 900px) {
+      .pricing-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; }
+    }
+
+    /* ==========================================
+       SECTION 10: CTA
+       ========================================== */
+    .cta-section {
+      background: #0D0D0D;
+      border-top: 1px solid rgba(106,191,46,0.15);
+      border-bottom: 1px solid rgba(106,191,46,0.15);
+      padding: 100px 0;
+      text-align: center;
+    }
+    .cta-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .cta-subtext {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.9rem;
+      color: #888;
+      line-height: 1.7;
+    }
+    .cta-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      background: #111111;
+      border: 1px solid rgba(106,191,46,0.2);
+      color: #FFFFFF;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      outline: none;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      transition: border-color 200ms;
+    }
+    .form-input:focus {
+      border-color: rgba(106,191,46,0.6);
+      box-shadow: 0 0 15px rgba(106,191,46,0.1);
+    }
+    .form-input::placeholder {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: #444;
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Form success message */
+    .form-success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 32px;
+    }
+    .form-success.show { display: flex; }
+    .form-success-icon {
+      font-size: 2.5rem;
+      color: #6ABF2E;
+      text-shadow: 0 0 20px rgba(106,191,46,0.6);
+    }
+    .form-success-text {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-success-sub {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    /* ==========================================
+       SECTION 11: FOOTER
+       ========================================== */
+    .footer {
+      background: #080808;
+      border-top: 1px solid rgba(106,191,46,0.1);
+      padding: 80px 0 40px;
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 48px;
+      margin-bottom: 64px;
+    }
+    .footer-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+    .footer-tagline {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.8rem;
+      color: #888;
+      line-height: 1.7;
+      max-width: 260px;
+    }
+    .social-icons { display: flex; gap: 10px; margin-top: 20px; }
+    .social-icon {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(106,191,46,0.2);
+      color: #888;
+      text-decoration: none;
+      font-size: 0.8rem;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+      transition: all 200ms;
+    }
+    .social-icon:hover {
+      border-color: rgba(106,191,46,0.6);
+      color: #6ABF2E;
+      background: rgba(106,191,46,0.08);
+    }
+    .footer-col-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #6ABF2E;
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-links a {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.875rem;
+      color: #888;
+      text-decoration: none;
+      transition: color 200ms;
+    }
+    .footer-links a:hover { color: #6ABF2E; }
+    .newsletter-input-group { display: flex; gap: 8px; margin-top: 16px; }
+    .newsletter-input-group .form-input { flex: 1; }
+    .newsletter-btn {
+      width: 46px;
+      height: 46px;
+      background: #6ABF2E;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0A0A0A;
+      font-size: 1rem;
+      flex-shrink: 0;
+      transition: all 200ms;
+    }
+    .newsletter-btn:hover { background: #7ed93a; box-shadow: 0 0 20px rgba(106,191,46,0.4); }
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid rgba(106,191,46,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-copy {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.75rem;
+      color: #444;
+    }
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ==========================================
+       SCROLL ANIMATIONS
+       ========================================== */
+    .reveal-target {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal-target:nth-child(2) { transition-delay: 100ms; }
+    .reveal-target:nth-child(3) { transition-delay: 200ms; }
+    .reveal-target:nth-child(4) { transition-delay: 300ms; }
+    .reveal-target.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-target { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       SECTION 1: NAV BAR
+       ========================================== -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="nav-logo-icon">⬡</span>
+        ONOMEX
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="#pricing" class="btn-primary nav-cta">Get Started</a>
+      <button class="nav-hamburger" aria-label="Menu" id="nav-hamburger">&#9776;</button>
+    </div>
+  </header>
+
+  <!-- Mobile nav overlay -->
+  <div class="nav-mobile-overlay" id="nav-mobile-overlay">
+    <a href="#features" onclick="closeMobileNav()">Features</a>
+    <a href="#how-it-works" onclick="closeMobileNav()">How It Works</a>
+    <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
+    <a href="#contact" onclick="closeMobileNav()">Contact</a>
+    <a href="#pricing" class="btn-primary" onclick="closeMobileNav()">Get Started</a>
+  </div>
+
+  <main>
+
+    <!-- ==========================================
+         SECTION 2: HERO
+         ========================================== -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <!-- Left: text -->
+        <div class="hero-text">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            LIVE — DEPLOYING IN RESTAURANTS
+          </div>
+          <h1 class="hero-headline">
+            AUTONOMOUS<br>
+            <span class="hero-headline-accent">RESTAURANT</span><br>
+            INTELLIGENCE
+          </h1>
+          <p class="hero-subhead">
+            One platform. Zero food runners. Total control over your floor — from QR scan to robot delivery in under 60 seconds.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#contact" class="btn-primary">Request Demo</a>
+            <a href="#features" class="btn-secondary">Explore Features ›</a>
+          </div>
+        </div>
+        <!-- Right: visual card -->
+        <div class="hero-visual">
+          <div class="hero-card">
+            <div class="hero-card-label">LIVE FLOOR VIEW</div>
+            <svg class="floor-map" viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg">
+              <!-- Grid of tables -->
+              <!-- Row 1 -->
+              <rect x="20" y="20" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="100" y="20" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="180" y="20" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="260" y="20" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <!-- Row 2 -->
+              <rect x="20" y="90" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="100" y="90" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="180" y="90" width="60" height="40" rx="0" fill="#3D7A0F" stroke="#6ABF2E" stroke-width="1.5"/>
+              <rect x="260" y="90" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <!-- Row 3 -->
+              <rect x="20" y="160" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="100" y="160" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="180" y="160" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <rect x="260" y="160" width="60" height="40" rx="0" fill="#1A1A1A" stroke="rgba(106,191,46,0.25)" stroke-width="1"/>
+              <!-- Dotted robot path -->
+              <path d="M 340 110 L 240 110" stroke="#6ABF2E" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>
+              <!-- Robot (green circle with R) -->
+              <circle cx="295" cy="110" r="14" fill="#6ABF2E" opacity="0.9">
+                <animate attributeName="cx" values="340;210" dur="4s" repeatCount="indefinite" calcMode="linear"/>
+              </circle>
+              <text x="295" y="115" text-anchor="middle" fill="#0A0A0A" font-family="Orbitron" font-size="9" font-weight="700">
+                <animate attributeName="x" values="340;210" dur="4s" repeatCount="indefinite" calcMode="linear"/>
+                R
+              </text>
+              <!-- Table labels -->
+              <text x="50" y="44" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T1</text>
+              <text x="130" y="44" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T2</text>
+              <text x="210" y="44" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T3</text>
+              <text x="290" y="44" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T4</text>
+              <text x="50" y="114" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T5</text>
+              <text x="130" y="114" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T6</text>
+              <text x="210" y="114" text-anchor="middle" fill="#6ABF2E" font-family="Exo 2" font-size="8" font-weight="700">T7 ◉</text>
+              <text x="290" y="114" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="8">T8</text>
+            </svg>
+            <div class="hero-card-stat">
+              <div class="hero-card-stat-num">T7</div>
+              <div class="hero-card-stat-label">DELIVERING NOW</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Bottom stat bar -->
+      <div class="hero-stats-bar">
+        <div class="stat-block">
+          <span class="stat-number">3×</span>
+          <span class="stat-label">Faster Delivery</span>
+        </div>
+        <div class="neon-divider-v"></div>
+        <div class="stat-block">
+          <span class="stat-number">0</span>
+          <span class="stat-label">Delivery Errors</span>
+        </div>
+        <div class="neon-divider-v"></div>
+        <div class="stat-block">
+          <span class="stat-number">100%</span>
+          <span class="stat-label">Order Visibility</span>
+        </div>
+        <div class="neon-divider-v"></div>
+        <div class="stat-block">
+          <span class="stat-number">&lt;1s</span>
+          <span class="stat-label">Status Updates</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 4: CUSTOMER EXPERIENCE FEATURES
+         ========================================== -->
+    <section class="section-wrapper" id="features">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">01 / DINER EXPERIENCE</span>
+              <h2 class="section-heading">FRICTIONLESS <span class="highlight">ORDERING</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="features-grid-2col">
+          <!-- Lead card -->
+          <div class="glow-wrapper">
+            <div class="card card-lead">
+              <div>
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="19" y="14" width="2" height="2"/><rect x="14" y="19" width="2" height="2"/><rect x="19" y="19" width="2" height="2"/>
+                  </svg>
+                </div>
+                <div class="card-title">Zero-App QR Ordering</div>
+                <div class="card-body">Customers scan, see the full menu, order, and pay — without downloading anything. One scan is all it takes to access the full experience.</div>
+              </div>
+              <div class="order-timeline">
+                <div class="timeline-step completed">Order Received</div>
+                <div class="timeline-step completed">Preparing</div>
+                <div class="timeline-step completed">Ready</div>
+                <div class="timeline-step active">Assigned to Robot</div>
+                <div class="timeline-step">Delivering</div>
+                <div class="timeline-step">Delivered</div>
+              </div>
+            </div>
+          </div>
+          <!-- Mini card grid -->
+          <div class="features-mini-grid">
+            <div class="glow-wrapper">
+              <div class="card card-mini">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <rect x="2" y="3" width="20" height="14" rx="0"/><path d="M8 21h8"/><path d="M12 17v4"/>
+                  </svg>
+                </div>
+                <div class="card-title">Visual Menu</div>
+                <div class="card-body">Category pills, rich imagery, and glow hero banners create an immersive browsing experience.</div>
+              </div>
+            </div>
+            <div class="glow-wrapper">
+              <div class="card card-mini">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                  </svg>
+                </div>
+                <div class="card-title">Live Cart</div>
+                <div class="card-body">Floating cart pill with bottom-sheet checkout for a seamless ordering flow.</div>
+              </div>
+            </div>
+            <div class="glow-wrapper">
+              <div class="card card-mini">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <rect x="1" y="4" width="22" height="16" rx="0"/><path d="M1 10h22"/><path d="M6 16h4"/>
+                  </svg>
+                </div>
+                <div class="card-title">Multi-Payment</div>
+                <div class="card-body">Card, UPI, Cash — orders are generated immediately on payment confirmation.</div>
+              </div>
+            </div>
+            <div class="glow-wrapper">
+              <div class="card card-mini">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                  </svg>
+                </div>
+                <div class="card-title">Real-Time Tracking</div>
+                <div class="card-body">UberEats-style WebSocket timeline with 6 live stages from order to delivery.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 5: STAFF DASHBOARD FEATURES
+         ========================================== -->
+    <section class="section-wrapper bg-surface">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">02 / KITCHEN OPERATIONS</span>
+              <h2 class="section-heading">TOTAL KITCHEN <span class="highlight">CONTROL</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="features-grid-3col">
+          <!-- Card 1: Live Order Board -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="0"/><path d="M3 9h18"/><path d="M9 21V9"/>
+                </svg>
+              </div>
+              <div class="card-title">Live Order Board</div>
+              <div class="card-body">One-tap status updates and real-time order management. Every order visible, every status actionable — zero guesswork.</div>
+            </div>
+          </div>
+          <!-- Card 2: Robot Dispatching -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <rect x="4" y="4" width="16" height="12" rx="0"/><path d="M8 20h8"/><path d="M12 16v4"/><circle cx="8" cy="9" r="1"/><circle cx="16" cy="9" r="1"/><path d="M9 13h6"/>
+                </svg>
+              </div>
+              <div class="card-title">Robot Dispatching</div>
+              <div class="card-body">Fleet visibility with multi-order batching — load up to 3 tables per trip. Maximum efficiency, minimum trips.</div>
+              <!-- Cabinet visual -->
+              <div class="cabinet-visual">
+                <div class="cabinet occupied" data-table="T3">
+                  <span class="cab-label">C1</span>
+                  <span class="cab-table">TABLE 3</span>
+                </div>
+                <div class="cabinet occupied" data-table="T7">
+                  <span class="cab-label">C2</span>
+                  <span class="cab-table">TABLE 7</span>
+                </div>
+                <div class="cabinet empty">
+                  <span class="cab-label">C3</span>
+                  <span class="cab-table">EMPTY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Card 3: Cabinet Allocation -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <rect x="3" y="11" width="18" height="11" rx="0"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/>
+                </svg>
+              </div>
+              <div class="card-title">Cabinet Allocation</div>
+              <div class="card-body">3 locked cabinets (C1/C2/C3) per robot with error-prevention rules. Wrong cabinet? The system won't allow it.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 6: ROBOT DELIVERY LOGIC
+         ========================================== -->
+    <section class="section-wrapper">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">03 / AUTONOMOUS DELIVERY</span>
+              <h2 class="section-heading">ROBOTS THAT <span class="highlight">THINK</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="robot-section-grid">
+          <!-- Left: Animated robot journey card -->
+          <div class="robot-journey-card">
+            <div class="robot-journey-label">ROBOT JOURNEY — MULTI-TABLE DELIVERY</div>
+            <svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+              <!-- Background grid -->
+              <defs>
+                <pattern id="robotGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(106,191,46,0.06)" stroke-width="0.5"/>
+                </pattern>
+              </defs>
+              <rect width="480" height="280" fill="#111" />
+              <rect width="480" height="280" fill="url(#robotGrid)" />
+
+              <!-- Kitchen -->
+              <rect x="20" y="110" width="70" height="60" fill="#1A1A1A" stroke="rgba(106,191,46,0.4)" stroke-width="1.5"/>
+              <text x="55" y="136" text-anchor="middle" fill="#6ABF2E" font-family="Orbitron" font-size="7" font-weight="700">KITCHEN</text>
+              <text x="55" y="152" text-anchor="middle" fill="#888" font-family="Exo 2" font-size="6">BASE</text>
+
+              <!-- Table A -->
+              <rect x="160" y="30" width="60" height="40" fill="#1A1A1A" stroke="rgba(106,191,46,0.3)" stroke-width="1"/>
+              <text x="190" y="54" text-anchor="middle" fill="#6ABF2E" font-family="Exo 2" font-size="8" font-weight="700">TABLE A</text>
+              <text x="190" y="24" text-anchor="middle" fill="#888" font-family="Orbitron" font-size="8" id="lockA">🔒</text>
+
+              <!-- Table B -->
+              <rect x="290" y="120" width="60" height="40" fill="#1A1A1A" stroke="rgba(106,191,46,0.3)" stroke-width="1"/>
+              <text x="320" y="144" text-anchor="middle" fill="#6ABF2E" font-family="Exo 2" font-size="8" font-weight="700">TABLE B</text>
+              <text x="320" y="114" text-anchor="middle" fill="#888" font-family="Orbitron" font-size="8" id="lockB">🔒</text>
+
+              <!-- Table C -->
+              <rect x="190" y="210" width="60" height="40" fill="#1A1A1A" stroke="rgba(106,191,46,0.3)" stroke-width="1"/>
+              <text x="220" y="234" text-anchor="middle" fill="#6ABF2E" font-family="Exo 2" font-size="8" font-weight="700">TABLE C</text>
+              <text x="220" y="204" text-anchor="middle" fill="#888" font-family="Orbitron" font-size="8" id="lockC">🔒</text>
+
+              <!-- Robot path -->
+              <path id="robotPath" d="M 55,140 L 190,50 L 320,140 L 220,230 L 55,140" fill="none" stroke="#6ABF2E" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.5"/>
+
+              <!-- Robot -->
+              <circle r="12" fill="#6ABF2E" opacity="0.9">
+                <animateMotion dur="8s" repeatCount="indefinite" calcMode="linear">
+                  <mpath href="#robotPath"/>
+                </animateMotion>
+              </circle>
+              <text text-anchor="middle" fill="#0A0A0A" font-family="Orbitron" font-size="8" font-weight="700" dy="3">
+                <animateMotion dur="8s" repeatCount="indefinite" calcMode="linear">
+                  <mpath href="#robotPath"/>
+                </animateMotion>
+                R
+              </text>
+            </svg>
+          </div>
+          <!-- Right: 2 stacked feature cards -->
+          <div class="robot-stacked-cards">
+            <div class="glow-wrapper">
+              <div class="card">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <rect x="3" y="11" width="18" height="11" rx="0"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/>
+                  </svg>
+                </div>
+                <div class="card-title">Table-Targeted Unlocking</div>
+                <div class="card-body">Only the correct cabinet opens at each table. The robot verifies table proximity before unlocking — precision delivery, zero mix-ups.</div>
+              </div>
+            </div>
+            <div class="glow-wrapper">
+              <div class="card">
+                <div class="feature-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                    <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                  </svg>
+                </div>
+                <div class="card-title">Auto-Return Logic</div>
+                <div class="card-body">Robot self-navigates back to kitchen when all deliveries are done. No manual recall, no wasted time — fully autonomous round-trips.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 7: OWNER APP
+         ========================================== -->
+    <section class="section-wrapper bg-surface">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">04 / BUSINESS INTELLIGENCE</span>
+              <h2 class="section-heading">YOUR RESTAURANT <span class="highlight">AT A GLANCE</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="features-grid-3col">
+          <!-- Card 1: Live KPIs -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+              </div>
+              <div class="card-title">Live KPIs</div>
+              <div class="card-body">Orders today, revenue today, deliveries completed — all updating in real-time on your dashboard.</div>
+              <div class="kpi-row">
+                <div class="kpi-item">
+                  <div class="stat-number">247</div>
+                  <div class="stat-label">Orders Today</div>
+                </div>
+                <div class="kpi-item">
+                  <div class="stat-number">₹84K</div>
+                  <div class="stat-label">Revenue</div>
+                </div>
+                <div class="kpi-item">
+                  <div class="stat-number">241</div>
+                  <div class="stat-label">Robot Deliveries</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Card 2: Fleet Health -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <rect x="6" y="3" width="12" height="18" rx="0"/><path d="M10 3v2h4V3"/><path d="M10 17h4"/>
+                </svg>
+              </div>
+              <div class="card-title">Fleet Health</div>
+              <div class="card-body">Battery percentage, cabinet occupancy per robot — monitor your entire fleet health in real-time from anywhere.</div>
+            </div>
+          </div>
+          <!-- Card 3: Secure Access -->
+          <div class="glow-wrapper">
+            <div class="card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6ABF2E" stroke-width="1.5">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="card-title">Secure Access</div>
+              <div class="card-body">JWT role-based authentication ensures owner-only access to sensitive data. Staff, kitchen, owner — each sees only what they need.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 8: HOW IT WORKS
+         ========================================== -->
+    <section class="section-wrapper" id="how-it-works">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">THE PROCESS</span>
+              <h2 class="section-heading">SIX STEPS TO A <span class="highlight">SMARTER RESTAURANT</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="process-track">
+          <div class="process-step">
+            <div class="process-number">1</div>
+            <div class="process-title">Scan QR</div>
+            <div class="process-desc">Customer scans QR code at their table for instant menu access</div>
+          </div>
+          <div class="process-step">
+            <div class="process-number">2</div>
+            <div class="process-title">Order & Pay</div>
+            <div class="process-desc">Customer browses, orders, and pays directly on their phone</div>
+          </div>
+          <div class="process-step">
+            <div class="process-number">3</div>
+            <div class="process-title">Kitchen Prep</div>
+            <div class="process-desc">Kitchen receives the order on their dashboard and prepares food</div>
+          </div>
+          <div class="process-step">
+            <div class="process-number">4</div>
+            <div class="process-title">Load Robot</div>
+            <div class="process-desc">Staff loads robot cabinets and assigns target tables</div>
+          </div>
+          <div class="process-step">
+            <div class="process-number">5</div>
+            <div class="process-title">Robot Delivers</div>
+            <div class="process-desc">Robot navigates autonomously and unlocks correct cabinet at each table</div>
+          </div>
+          <div class="process-step">
+            <div class="process-number">6</div>
+            <div class="process-title">Owner Monitors</div>
+            <div class="process-desc">Owner watches live metrics on the mobile dashboard</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 9: PRICING
+         ========================================== -->
+    <section class="section-wrapper bg-surface" id="pricing">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="corner-brackets">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <div class="bracket-content">
+              <span class="section-label">CHOOSE YOUR PLAN</span>
+              <h2 class="section-heading">PLANS FOR EVERY <span class="highlight">RESTAURANT</span></h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle: Monthly / Annual -->
+        <div class="pricing-toggle-wrapper">
+          <span class="toggle-label monthly active">Monthly</span>
+          <div class="toggle-track" id="pricing-toggle">
+            <div class="toggle-thumb"></div>
+          </div>
+          <span class="toggle-label annual">Annual <span style="color:#6ABF2E; font-size:0.55rem;">(SAVE 20%)</span></span>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Starter -->
+          <div class="glow-wrapper">
+            <div class="card pricing-card">
+              <div class="pricing-plan-name">STARTER</div>
+              <div class="pricing-price"><span class="currency">₹</span><span data-monthly="9,999" data-annual="7,999">9,999</span></div>
+              <div class="pricing-period">per month</div>
+              <div class="pricing-divider"></div>
+              <ul class="pricing-features">
+                <li>1 Robot</li>
+                <li>Up to 20 Tables</li>
+                <li>Basic Analytics</li>
+                <li>Email Support</li>
+                <li>QR Ordering System</li>
+                <li>Kitchen Dashboard</li>
+              </ul>
+              <div class="pricing-cta">
+                <a href="#contact" class="btn-secondary">Get Started</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pro — Featured -->
+          <div class="glow-wrapper">
+            <div class="card pricing-card featured">
+              <div class="pricing-badge">MOST POPULAR</div>
+              <div class="pricing-plan-name">PRO</div>
+              <div class="pricing-price"><span class="currency">₹</span><span data-monthly="19,999" data-annual="15,999">19,999</span></div>
+              <div class="pricing-period">per month</div>
+              <div class="pricing-divider"></div>
+              <ul class="pricing-features">
+                <li>Up to 3 Robots</li>
+                <li>Up to 60 Tables</li>
+                <li>Advanced Analytics</li>
+                <li>Priority Support</li>
+                <li>Multi-Robot Dispatching</li>
+                <li>Owner Mobile App</li>
+                <li>Fleet Health Monitoring</li>
+              </ul>
+              <div class="pricing-cta">
+                <a href="#contact" class="btn-primary">Get Started</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enterprise -->
+          <div class="glow-wrapper">
+            <div class="card pricing-card">
+              <div class="pricing-plan-name">ENTERPRISE</div>
+              <div class="pricing-price" style="font-size:2.2rem;"><span data-monthly="Custom" data-annual="Custom">Custom</span></div>
+              <div class="pricing-period">tailored pricing</div>
+              <div class="pricing-divider"></div>
+              <ul class="pricing-features">
+                <li>Unlimited Robots</li>
+                <li>Unlimited Tables</li>
+                <li>Full Analytics Suite</li>
+                <li>Dedicated Support</li>
+                <li>Custom Integrations</li>
+                <li>SLA Guarantee</li>
+                <li>On-Site Setup</li>
+              </ul>
+              <div class="pricing-cta">
+                <a href="#contact" class="btn-secondary">Contact Sales</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="neon-divider"></div>
+
+    <!-- ==========================================
+         SECTION 10: CTA
+         ========================================== -->
+    <section class="cta-section" id="contact">
+      <div class="cta-inner">
+        <span class="section-label">READY TO DEPLOY</span>
+        <h2 class="section-heading">
+          MODERNIZE YOUR<br><span class="highlight">RESTAURANT TODAY</span>
+        </h2>
+        <p class="cta-subtext">Fill in your details and our team will set up a personalized live demo within 24 hours.</p>
+        <form class="cta-form" id="cta-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <input type="text" placeholder="RESTAURANT NAME" class="form-input" required id="input-restaurant">
+            <input type="email" placeholder="EMAIL ADDRESS" class="form-input" required id="input-email">
+          </div>
+          <div class="form-row">
+            <input type="tel" placeholder="PHONE NUMBER" class="form-input" id="input-phone">
+            <input type="text" placeholder="CITY" class="form-input" id="input-city">
+          </div>
+          <button type="submit" class="btn-primary" style="margin-top: 8px;" id="btn-submit">
+            REQUEST LIVE DEMO →
+          </button>
+        </form>
+        <div class="form-success" id="form-success">
+          <div class="form-success-icon">✓</div>
+          <div class="form-success-text">Demo Request Received</div>
+          <div class="form-success-sub">Our team will contact you within 24 hours to schedule your live demo.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       SECTION 11: FOOTER
+       ========================================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <!-- Col 1: Logo + tagline + social -->
+        <div>
+          <a href="#" class="footer-logo">
+            <span style="color:#6ABF2E; text-shadow: 0 0 10px rgba(106,191,46,0.6);">⬡</span>
+            ONOMEX
+          </a>
+          <p class="footer-tagline">Onomex brings autonomous robot delivery to restaurants of every size. Less labor, more wow.</p>
+          <div class="social-icons">
+            <a href="#" class="social-icon" aria-label="Twitter">𝕏</a>
+            <a href="#" class="social-icon" aria-label="LinkedIn">in</a>
+            <a href="#" class="social-icon" aria-label="Instagram">◎</a>
+            <a href="#" class="social-icon" aria-label="YouTube">▶</a>
+          </div>
+        </div>
+        <!-- Col 2: Product links -->
+        <div>
+          <div class="footer-col-title">PRODUCT</div>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Demo</a></li>
+            <li><a href="#">Docs</a></li>
+          </ul>
+        </div>
+        <!-- Col 3: Company links -->
+        <div>
+          <div class="footer-col-title">COMPANY</div>
+          <ul class="footer-links">
+            <li><a href="#">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <!-- Col 4: Contact + Newsletter -->
+        <div>
+          <div class="footer-col-title">STAY UPDATED</div>
+          <p style="font-family: 'Exo 2', sans-serif; font-size: 0.8rem; color: #888; line-height: 1.7;">Get the latest on autonomous restaurant technology.</p>
+          <div class="newsletter-input-group">
+            <input type="email" placeholder="YOUR EMAIL" class="form-input" id="newsletter-email">
+            <button class="newsletter-btn" aria-label="Subscribe" id="btn-newsletter">→</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2025 ONOMEX. ALL RIGHTS RESERVED.</span>
+        <span class="footer-copy" style="color: #333;">Built for the future of dining.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // SCROLL REVEAL ANIMATION
+    // ==========================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.card, .section-header, .process-step, .stat-block').forEach(el => {
+      el.classList.add('reveal-target');
+      observer.observe(el);
+    });
+
+    // ==========================================
+    // PRICING TOGGLE
+    // ==========================================
+    const toggle = document.getElementById('pricing-toggle');
+    const prices = document.querySelectorAll('[data-monthly][data-annual]');
+
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('annual');
+      const isAnnual = toggle.classList.contains('annual');
+
+      prices.forEach(el => {
+        el.textContent = isAnnual ? el.dataset.annual : el.dataset.monthly;
+      });
+
+      document.querySelector('.toggle-label.monthly').classList.toggle('active', !isAnnual);
+      document.querySelector('.toggle-label.annual').classList.toggle('active', isAnnual);
+    });
+
+    // ==========================================
+    // FORM SUBMISSION
+    // ==========================================
+    function handleSubmit(event) {
+      event.preventDefault();
+      const form = document.getElementById('cta-form');
+      const success = document.getElementById('form-success');
+      form.style.display = 'none';
+      success.classList.add('show');
+    }
+
+    // ==========================================
+    // MOBILE NAV
+    // ==========================================
+    const hamburger = document.getElementById('nav-hamburger');
+    const mobileOverlay = document.getElementById('nav-mobile-overlay');
+
+    hamburger.addEventListener('click', () => {
+      mobileOverlay.classList.toggle('open');
+      hamburger.innerHTML = mobileOverlay.classList.contains('open') ? '✕' : '☰';
+    });
+
+    function closeMobileNav() {
+      mobileOverlay.classList.remove('open');
+      hamburger.innerHTML = '☰';
+    }
+  </script>
+
+</body>
+</html>
